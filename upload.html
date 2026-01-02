@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Upload Tabulation Register PDF</title>
+    <style>
+        body { font-family: Arial, sans-serif; background: #f0f8ff; text-align: center; padding: 50px; }
+        .container { max-width: 600px; margin: auto; background: white; padding: 40px; border-radius: 15px; box-shadow: 0 0 20px rgba(0,0,0,0.1); }
+        select, input[type="file"] { width: 80%; padding: 15px; margin: 15px; font-size: 18px; }
+        button { background: #4285f4; color: white; padding: 15px; border: none; border-radius: 8px; cursor: pointer; width: 80%; font-size: 18px; }
+        .status { margin-top: 20px; font-size: 20px; }
+        .success { color: green; }
+        .error { color: red; }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Upload Tabulation Register PDF</h1>
+        <p>Select college and upload scanned TR PDF</p>
+        <select id="college">
+            <option value="college_01">BJB Autonomous College</option>
+            <!-- Add more colleges here -->
+        </select>
+        <br>
+        <input type="file" id="file" accept=".pdf" required>
+        <br>
+        <button onclick="upload()">Upload PDF</button>
+        <div id="status" class="status"></div>
+    </div>
+
+    <script>
+        const BACKEND_URL = "https://signed-url-backend-428456782983.asia-south1.run.app/generate-upload-url";
+
+        async function upload() {
+            const file = document.getElementById("file").files[0];
+            const college = document.getElementById("college").value;
+            const status = document.getElementById("status");
+
+            if (!file || !college) {
+                status.innerHTML = '<span class="error">Please select college and PDF</span>';
+                return;
+            }
+
+            status.innerHTML = "Generating secure upload link...";
+
+            try {
+                const res = await fetch(BACKEND_URL, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        university: "university_ABC",
+                        college: college,
+                        filename: file.name
+                    })
+                });
+
+                const data = await res.json();
+                if (data.error) throw new Error(data.error);
+
+                status.innerHTML = "Uploading PDF directly to Google Cloud...";
+
+                await fetch(data.upload_url, {
+                    method: "PUT",
+                    headers: { "Content-Type": "application/pdf" },
+                    body: file
+                });
+
+                status.innerHTML = '<span class="success">Upload complete!<br>Excel will be ready in ~1 minute.</span>';
+            } catch (e) {
+                status.innerHTML = `<span class="error">Error: ${e.message}</span>`;
+            }
+        }
+        
+    </script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+functions-framework==3.*
+google-cloud-storage
+google-cloud-documentai
+google-cloud-aiplatform
+pandas
+openpyxl
+pypdf
